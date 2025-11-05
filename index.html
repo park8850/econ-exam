@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>경제학(1~3주) 시험세트 · 5세트 (PPF 정정 버전)</title>
+<style>
+:root {
+  --bg:#0b1220;
+  --panel:#0f172a;
+  --line:#243250;
+  --muted:#334155;
+  --text:#e6e8ef;
+  --brand:#93c5fd;
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Apple SD Gothic Neo,Malgun Gothic,sans-serif;
+  line-height:1.6; margin:0;
+}
+header{
+  position:sticky; top:0; z-index:9;
+  background:rgba(10,17,30,.92);
+  backdrop-filter:saturate(140%) blur(6px);
+  border-bottom:1px solid #1e293b;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:14px 16px}
+nav a{color:var(--brand);margin-right:12px;text-decoration:none;font-weight:700}
+nav a:hover{text-decoration:underline}
+.ctrls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.ctrls button{
+  border:1px solid var(--line); background:#0c1428;
+  color:var(--text); border-radius:8px; padding:6px 10px; cursor:pointer;
+}
+.set{padding:22px 2px;border-bottom:1px dashed #334155}
+h2{margin:4px 0 8px}
+h3{margin:8px 0 12px;opacity:.9}
+.q{
+  border:1px solid var(--line); border-radius:12px;
+  padding:12px; margin:14px 0; background:var(--panel);
+}
+.meta{display:flex;gap:8px;margin-bottom:6px;font-size:12px;opacity:.9}
+.badge{border:1px solid var(--muted);border-radius:999px;padding:2px 8px}
+.badge.med{background:#1f2937}
+.badge.hard{background:#334155}
+.badge.extreme{background:#581c87;color:#f6e05e}
+.stem{font-weight:700;margin:6px 0 10px}
+ol.choices, ul{margin:8px 0 0 18px}
+details{margin-top:8px;border-top:1px dashed #334155;padding-top:8px}
+.select-status{margin-top:6px;font-size:13px;opacity:.9}
+.stmt-toggle,.letter-toggle{
+  border:1px solid #3a4c7a; background:#0c1428; color:var(--text);
+  border-radius:8px; padding:2px 8px; cursor:pointer; font-weight:700; margin-right:6px;
+}
+.stmt-toggle.selected,.letter-toggle.selected{
+  background:#86efac; color:#07111f; border-color:#86efac;
+}
+textarea{
+  width:100%; min-height:80px; border-radius:8px;
+  border:1px solid #334155; background:#0c1428; color:#e6e8ef; padding:8px;
+}
+.footer{font-size:12px;opacity:.8;margin:28px 0 48px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <nav>
+      <a href="#set1">세트1</a>
+      <a href="#set2">세트2</a>
+      <a href="#set3">세트3</a>
+      <a href="#set4">세트4</a>
+      <a href="#set5">세트5</a>
+    </nav>
+    <div class="ctrls">
+      <label><input id="examMode" type="checkbox"/> 시험 모드</label>
+      <button id="toggleAll">정답 전체 펼치기/접기</button>
+      <button id="clearAll">입력 초기화</button>
+    </div>
+  </div>
+</header>
+<main class="wrap" id="app"></main>
+<footer class="wrap footer">
+  © 5세트 문제지 · 강의노트(1~3주)+시험후기 반영. PPF 문항 표현(원점에 대해 오목) 정정 버전.
+</footer>
+<script>
+const BANK={mcq:[
+{stem:"다음 중 자유재(자유재화)에 가장 가까운 것은?",choices:["사막의 물","햇빛(일반적 조건)","생수","전기"],correct:[1],tag:"자유재/경제재"},
+{stem:"경제재와 자유재의 구분으로 옳은 것은?",choices:["희소성 유무가 핵심 기준","가격표가 없으면 모두 자유재","사용성만 있으면 자유재","필요성이 크면 자유재"],correct:[0],tag:"자유재/경제재"},
+{stem:"경제학(Economics)의 가장 보편적 정의는?",choices:["희소한 자원의 배분을 연구","정부 형태를 연구","기업 회계를 연구","물가만 연구"],correct:[0],tag:"정의"},
+{stem:"생산가능곡선(PPF)의 성질로 옳은 것을 모두 고르시오.",choices:["원점에 대해 오목한(바깥으로 휘어진) 형태를 가진다","곡선상의 점은 효율적이다","곡선 내부의 점은 비효율적이다","기술진보는 PPF를 외측으로 이동시킨다"],correct:[0,1,2,3],tag:"PPF 성질",type:"combo"},
+{stem:"매몰비용(sunk cost)에 대한 설명으로 옳은 것은?",choices:["미래 의사결정에 반드시 고려해야 한다","이미 발생·회수 불가이므로 의사결정에서 배제","기회비용과 동일","회계에서만 쓰는 용어"],correct:[1],tag:"매몰비용"},
+{stem:"기회비용(opportunity cost)의 의미는?",choices:["총비용에서 고정비 제외","포기한 다음으로 좋은 대안의 가치","회계적 비용과 동일","세금으로 낸 금액"],correct:[1],tag:"기회비용"},
+{stem:"희소성·필요성·사용성에 대한 올바른 설명을 모두 고르시오.",choices:["희소성은 가격 형성의 필요조건이다","필요성만으로 가치는 결정되지 않는다","사용성만 있어도 희소성이 없으면 가격 형성 X","필요성과 사용성이 있으면 자유재가 된다"],correct:[0,1,2],tag:"핵심개념",type:"combo"},
+{stem:"매슬로우 욕구 위계(낮은→높은) 올바른 순서.",choices:["생리적","안전","사랑/소속","존중","자아실현"],correct:[0,1,2,3,4],tag:"욕구 피라미드",type:"combo"},
+{stem:"수요·공급 그래프 성질로 옳은 것을 모두 고르시오.",choices:["수요곡선: 보통 우하향","공급곡선: 보통 우상향","가격변화는 곡선상의 이동","비가격요인은 곡선 자체 이동"],correct:[0,1,2,3],tag:"그래프 성질",type:"combo"},
+{stem:"베블렌효과에 대한 설명으로 옳은 것은?",choices:["가격이 높을수록 과시동기로 수요가 증가","유행을 따르는 경향","유행을 거부","불황기 소액사치"],correct:[0],tag:"행동효과"},
+{stem:"편승(Bandwagon)효과에 해당하는 것은?",choices:["다수가 쓰니 따라 산다","희소성을 추구해 반대로 소비","가격이 높아서 더 산다","불황기의 립스틱 매출 증가"],correct:[0],tag:"행동효과"},
+{stem:"백로(Snob)효과는 무엇을 뜻하는가?",choices:["남과 다르게 소비하려는 경향","유행을 따르는 경향","가격상승에 따른 수요 증가","불황기 소액사치"],correct:[0],tag:"행동효과"},
+{stem:"립스틱효과의 의미로 가장 적절한 것은?",choices:["호황기의 대규모 사치","불황기 소액사치 선호","가격상승→수요 증가","유행과 무관"],correct:[1],tag:"행동효과"},
+{stem:"효용(utility)에 대한 설명으로 옳지 않은 것은?",choices:["재화/서비스가 주는 만족","한계효용은 추가 1단위의 만족 증가분","개인 간 효용 대소비교는 불가","총효용이 증가하면 한계효용도 항상 증가"],correct:[3],tag:"효용"},
+{stem:"소비자선택이론의 1차 균형 조건은?",choices:["MUx/Px = MUy/Py","MUx=Py, MUy=Px","Px/Py = MUx/MUy","예산을 일부 남긴다"],correct:[0],tag:"소비자선택"},
+{stem:"한계효용체감의 법칙을 가장 잘 나타내는 진술은?",choices:["추가 소비할수록 한계효용이 감소하는 경향","총효용은 항상 감소한다","가격이 오르면 한계효용이 증가한다","수확체감법칙과 동일하다"],correct:[0],tag:"한계효용체감"},
+{stem:"예산선(Budget line)의 성질을 모두 고르시오.",choices:["기울기=-Px/Py(상대가격)을 의미","소득 증가 시 평행 이동","한 재화 가격 하락은 회전","무차별곡선과 교차하지 않는다"],correct:[0,1,2],tag:"예산선",type:"combo"},
+{stem:"무차별곡선의 성질을 모두 고르시오.",choices:["우하향","원점에 볼록","교차하지 않는다","멀수록 높은 효용"],correct:[0,1,2,3],tag:"무차별곡선",type:"combo"},
+{stem:"한계효용균등의 법칙이 성립하면?",choices:["모든 재화의 MU/P가 동일","모든 MU가 동일","모든 가격이 동일","예산을 남긴다"],correct:[0],tag:"균등법칙"},
+{stem:"수확체감의 법칙(가변비율법칙)에 관한 진술로 옳은 것은?",choices:["단기 고정요소 존재","한 요소만 늘리면 MP 감소","TP는 둔화 후 감소","장기에는 항상 성립"],correct:[0,1,2],tag:"수확체감",type:"combo"},
+{stem:"등량곡선(isoquant)의 특징을 모두 고르시오.",choices:["동일 산출량 조합","우하향·원점에 볼록","교차하지 않는다","무차별곡선과 동일"],correct:[0,1,2],tag:"등량곡선",type:"combo"},
+{stem:"기업의 이윤(π)을 옳게 나타낸 것은?",choices:["TR−TC","MR−MC","TR/TC","P×MC"],correct:[0],tag:"기업이윤"},
+{stem:"회계적 비용과 경제적 비용의 차이로 옳은 것은?",choices:["경제적비용=명시적+잠재적 포함","회계적 비용은 기회비용 포함","둘은 항상 동일","경제적 비용은 명시적만"],correct:[0],tag:"비용개념"},
+{stem:"범위의 경제(economies of scope)에 대한 설명으로 옳은 것은?",choices:["여러 제품을 함께 생산 시 평균비용 감소","모든 투입 동일비율 확대시 산출 증가","개별 생산이 효율적","학습효과만 의미"],correct:[0],tag:"범위의경제"},
+{stem:"전통적 생산요소 3요소는?",choices:["토지·노동·자본","노동·자본·이윤","토지·자본·기술","자본·경상수지·이윤"],correct:[0],tag:"생산요소"}
+],
+write:[
+{stem:"‘가격이 높을수록 소비를 자극하는 현상’의 명칭은?",ans:"베블렌효과"},
+{stem:"소비자균형 1차 조건을 식으로 쓰시오.",ans:"MUx/Px = MUy/Py"},
+{stem:"기회비용을 정의하시오.",ans:"포기한 다음으로 좋은 대안의 가치"},
+{stem:"예산선의 기울기가 의미하는 바는?",ans:"상대가격(-Px/Py)"},
+{stem:"기업의 이윤을 기호로 쓰시오.",ans:"π = TR − TC"},
+{stem:"‘공급 일정·수요 증가’의 결과는?",ans:"가격 상승, 거래량 증가"}
+]};
+
+function mulberry32(a){return function(){var t=a+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(arr,seed){const r=mulberry32(seed);const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const app=document.getElementById('app');
+const NUMS=["①","②","③","④","⑤","⑥","⑦","⑧"];
+
+function badge(level){return {"최상":"extreme","상":"hard","보통":"med"}[level]||"med"}
+
+function makeMCQ(setIdx,qIdx,tpl){
+  const seed=setIdx*1000+qIdx*7+13;
+  const sh=shuffle(tpl.choices,seed);
+  const letters=[];
+  tpl.correct.forEach(ci=>{
+    const ni=sh.indexOf(tpl.choices[ci]);
+    letters.push(String.fromCharCode(65+ni));
+  });
+  const ans=letters.sort().join('');
+  const lis=sh.map(c=>`<li>${c}</li>`).join('');
+  return `<div class="q" id="set${setIdx}-q${qIdx}">
+    <div class="meta"><span class="badge">객관</span><span class="badge ${badge('보통')}">보통</span></div>
+    <div class="stem">${tpl.stem}</div>
+    <ol class="choices" type="A">${lis}</ol>
+    <details><summary>정답 보기</summary><div class="answer"><b>정답:</b> ${ans}</div></details>
+  </div>`;
+}
+
+function makeCombo(setIdx,qIdx,tpl){
+  const seed=setIdx*1000+qIdx*9+29;
+  const sh=shuffle(tpl.choices,seed);
+  const items=sh.map((t,i)=>`<li>${NUMS[i]} ${t}</li>`).join('');
+  const corr=tpl.correct.map(ci=>NUMS[sh.indexOf(tpl.choices[ci])]);
+  const ans=NUMS.filter(n=>corr.includes(n)).join('');
+  return `<div class="q" id="set${setIdx}-q${qIdx}">
+    <div class="meta"><span class="badge">복수선택</span><span class="badge ${badge('상')}">상</span></div>
+    <div class="stem">${tpl.stem}</div>
+    <ul>${items}</ul>
+    <div class="select-status">선택: (없음)</div>
+    <div class="checkline"><button>정답 확인</button></div>
+    <details><summary>정답 보기</summary><div class="answer"><b>정답:</b> ${ans}</div></details>
+  </div>`;
+}
+
+function makeWrite(setIdx,qIdx,tpl){
+  return `<div class="q" id="set${setIdx}-q${qIdx}">
+    <div class="meta"><span class="badge">단답</span><span class="badge ${badge('보통')}">보통</span></div>
+    <div class="stem">${tpl.stem}</div>
+    <div class="write"><textarea data-key="set${setIdx}-q${qIdx}-ans" placeholder="답안을 한 줄로 쓰세요."></textarea></div>
+    <details><summary>정답 보기</summary><div class="answer"><b>정답:</b> ${tpl.ans}</div></details>
+  </div>`;
+}
+
+function buildSet(setIdx){
+  let html=`<section class="set" id="set${setIdx}"><h2>세트 ${setIdx}</h2><h3>객관식 24문항 + 단답식 6문항</h3>`;
+  const use=[...Array(24).keys()];
+  let qn=1;
+  use.forEach(i=>{
+    const t=BANK.mcq[i%BANK.mcq.length];
+    html+=(t.type==="combo")?makeCombo(setIdx,qn++,t):makeMCQ(setIdx,qn++,t);
+  });
+  BANK.write.forEach(w=> html+=makeWrite(setIdx,qn++,w));
+  html+="</section>";
+  return html;
+}
+
+app.innerHTML=[1,2,3,4,5].map(buildSet).join("");
+
+const exam=document.getElementById("examMode");
+const applyExam=()=>{document.querySelectorAll(".q .answer").forEach(a=>a.style.display=exam.checked?"none":"")};
+exam.addEventListener("change",applyExam);applyExam();
+
+document.getElementById("toggleAll").addEventListener("click",()=>{
+  const anyClosed=[...document.querySelectorAll(".q details")].some(d=>!d.open);
+  document.querySelectorAll(".q details").forEach(d=> d.open=anyClosed);
+});
+
+function normNums(s){if(!s)return"";const picks=[];for(const ch of s){if(NUMS.includes(ch))picks.push(ch);}return NUMS.filter(n=>picks.includes(n)).join("")}
+function normLetters(s){if(!s)return"";s=(s||"").toUpperCase().replace(/[^A-Z]/g,'');const ABC="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");return ABC.filter(ch=>s.includes(ch)).join("")}
+
+document.querySelectorAll(".q").forEach(q=>{
+  const qid=q.id;
+  const ul=q.querySelector("ul");
+  const ol=q.querySelector("ol.choices[type='A']");
+  const ansBox=q.querySelector(".answer");
+  const ansText=ansBox?ansBox.textContent:"";
+  if(ul){
+    ul.querySelectorAll("li").forEach(li=>{
+      const t=(li.textContent||"").trim();
+      const n=NUMS.find(n=>t.startsWith(n));
+      if(!n)return;
+      const rest=t.slice(n.length).trim();
+      li.innerHTML=`<button class="stmt-toggle" type="button" data-n="${n}">${n}</button> ${rest}`;
+    });
+    const status=q.querySelector(".select-status");
+    const check=q.querySelector(".checkline");
+    const key=qid+"-combo";
+    ul.addEventListener("click",ev=>{
+      const t=ev.target.closest(".stmt-toggle");if(!t)return;
+      t.classList.toggle("selected");
+      const picks=[...ul.querySelectorAll(".stmt-toggle.selected")].map(b=>b.dataset.n).join("");
+      status.textContent="선택: "+(normNums(picks)||"(없음)");
+      localStorage.setItem(key,normNums(picks));
+    });
+    check.querySelector("button").addEventListener("click",()=>{
+      const mine=normNums(localStorage.getItem(key)||"");
+      const ans=normNums(ansText);
+      check.textContent=(mine&&mine===ans)?"정답입니다! ✅":`오답입니다. 내 선택: ${mine||"(없음)"} · 정답: ${ans}`;
+    });
+  }
+  if(ol){
+    ol.querySelectorAll("li").forEach((li,i)=>{
+      const L=String.fromCharCode(65+i);
+      li.innerHTML=`<button class="letter-toggle" type="button" data-l="${L}">${L}</button> ${li.innerHTML}`;
+    });
+    const panel=document.createElement("div");panel.className="select-status";panel.textContent="선택: (없음)";ol.after(panel);
+    const check=document.createElement("div");check.className="checkline";const b=document.createElement("button");b.textContent="정답 확인";check.appendChild(b);panel.after(check);
+    const key=qid+"-letters";
+    ol.addEventListener("click",ev=>{
+      const t=ev.target.closest(".letter-toggle");if(!t)return;
+      t.classList.toggle("selected");
+      const picks=[...ol.querySelectorAll(".letter-toggle.selected")].map(bt=>bt.dataset.l).join("");
+      panel.textContent="선택: "+(normLetters(picks)||"(없음)");
+      localStorage.setItem(key,normLetters(picks));
+    });
+    b.addEventListener("click",()=>{
+      const mine=normLetters(localStorage.getItem(key)||"");
+      const ans=normLetters(ansText);
+      check.textContent=(mine&&mine===ans)?"정답입니다! ✅":`오답입니다. 내 선택: ${mine||"(없음)"} · 정답: ${ans}`;
+    });
+  }
+  q.querySelectorAll("textarea[data-key]").forEach(t=>{
+    const key=t.dataset.key;
+    const saved=localStorage.getItem(key);
+    if(saved)t.value=saved;
+    t.addEventListener("input",()=>localStorage.setItem(key,t.value));
+  });
+});
+
+document.getElementById("clearAll").addEventListener("click",()=>{
+  document.querySelectorAll(".stmt-toggle.selected,.letter-toggle.selected").forEach(b=>b.classList.remove("selected"));
+  document.querySelectorAll("textarea").forEach(t=> t.value="");
+  localStorage.clear();
+  document.querySelectorAll(".select-status").forEach(s=>{if(s.textContent.startsWith("선택:"))s.textContent="선택: (없음)"});
+});
+</script>
+</body>
+</html>
